@@ -8,7 +8,7 @@ A clock that is subject to noise keeps its rhythm for a finite number $N$ of per
 
 ## Main results
 
-- **The violation is bounded.** If the rates do not depend on the phase, the entropy production per period satisfies $\Delta S>4\pi^2N-C_*$ for any number of layers, where $C_*=\frac{\pi}{4}B(\frac34,\frac12)^2=4.50988\ldots$ and $B$ is the beta function (Theorem 1.2).
+- **The violation is bounded.** If the rates do not depend on the phase, the entropy production per period satisfies $`\Delta S>4\pi^2N-C_*`$ for any number of layers, where $`C_*=\frac{\pi}{4}B(\frac34,\frac12)^2=4.50988\ldots`$ and $B$ is the beta function (Theorem 1.2).
 - **The constant is optimal.** Clocks with many layers and large $N$ come arbitrarily close to it (Theorem 1.2).
 - **The assumption on the phase is needed.** If the exchange rates may depend on the phase, no such constant exists, even if the exchange is still in detailed balance (Theorem 1.3).
 
