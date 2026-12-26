@@ -1,0 +1,6 @@
+driven target chain: 90 states, eigenvalues [-0.     +0.j      -0.36379+0.88247j -0.36379-0.88247j -0.37163+0.01756j
+ -0.37163-0.01756j]
+  sigma 1.30868  rho 2.4258  Delta S 9.3178  4 pi^2 N 15.2415  saving 5.9236
+layered clock: 3630 states, eigenvalues [ 0.     +0.j      -0.36427-0.88234j -0.36427+0.88234j -0.37163-0.01755j
+ -0.37163+0.01755j]
+  sigma 1.38786  rho 2.4222  Delta S 9.8830  4 pi^2 N 15.2191  saving 5.3361

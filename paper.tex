@@ -1,0 +1,827 @@
+\documentclass[10pt]{article}
+
+\usepackage[a4paper,hmargin=24mm,top=20mm,bottom=23mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,enumitem}
+\usepackage{lmodern,xcolor,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{184566}
+\definecolor{pine}{HTML}{02635F}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=pine,urlcolor=pine]{hyperref}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\raggedbottom
+\clubpenalty=6000
+\widowpenalty=6000
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.5em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Cs}{C_*}
+\newcommand{\Ss}{S_*}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\one}{\mathbf{1}}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\artanh}{artanh}
+\hypersetup{pdftitle={How Much Entropy Can a Noisy Clock Save with Equilibrium Exchange?}, pdfauthor={Banseok Woo}}
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 3pt}\setlength{\belowdisplayskip}{6pt plus 2pt minus 3pt}%
+  \setlength{\abovedisplayshortskip}{2pt plus 2pt}\setlength{\belowdisplayshortskip}{5pt plus 2pt minus 2pt}}
+
+\begin{document}
+
+\begin{center}
+{\color{ink}\LARGE\bfseries How Much Entropy Can a Noisy Clock\\[2pt] Save with Equilibrium Exchange?\par}
+\medskip
+{\large Banseok Woo\par}
+\smallskip
+{\small Preprint, 26 December 2026\par}
+\end{center}
+
+\begin{abstract}
+A clock that is subject to noise keeps its rhythm for a finite number $N$ of periods. It was conjectured in 2022 that such a clock produces an entropy of at least $4\pi^2N$ per period, in units of $k_B$, if $N\ge1/(2\pi)$. Here $N$ is read off from the leading eigenvalue of the Markov generator. This is false in general. We study clocks that consist of several rings of states, called layers, with rates that do not depend on the phase, and with exchange between the layers in detailed balance. Any of the layers may be driven. Newton showed that already two layers can violate the conjecture. We prove that the violation is bounded for any number of layers: the entropy production per period is always larger than $4\pi^2N-C_*$ with $C_*=\frac\pi4B(\frac34,\frac12)^2=4.50988\ldots$, where $B$ is the beta function. The constant is optimal. It is approached for large $N$ by clocks in which the oscillating mode sits in a layer whose probability tends to zero, so the result concerns the eigenvalue and is not a bound for the cost of an observed signal. We also show that no such constant exists if the exchange rates may depend on the phase, even if the exchange is still in detailed balance.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A biochemical clock consists of a finite number of molecules and is therefore noisy. If many copies of such a clock are started together, they run out of step after some time, and the average signal is a damped oscillation. The number $N$ of periods that fit into the decay time measures the quality of the clock. A Markov jump process at equilibrium, that is, in detailed balance, has only real eigenvalues and does not oscillate. So $N$ has a price, and one can ask how large it is.
+
+Oberreiter, Seifert, and Barato \cite{OSB22} made this question precise for Markov processes with finitely many states. Let $-a\pm\ii\omega$ be the eigenvalues of the generator with the largest real part among all nonzero eigenvalues, and suppose that $\omega>0$. Then the period is $2\pi/\omega$, the decay time is $1/a$, and
+\begin{equation}\label{eq:N}
+N=\frac{\omega}{2\pi a},\qquad \Delta S=\frac{2\pi\sigma}{\omega},
+\end{equation}
+where $\sigma$ is the entropy production rate in the stationary state and $\Delta S$ is the entropy produced in one period. We call this pair the leading eigenvalues, its eigenfunctions the leading modes, and the difference $4\pi^2N-\Delta S$ the saving. We measure entropy in units of $k_B$, and we assume that all states are even under time reversal, so that $\sigma$ is the physical entropy production. Based on extensive numerical evidence they conjectured that
+\begin{equation}\label{eq:OSB}
+\Delta S\ge4\pi^2N\qquad\text{for }N\ge\frac1{2\pi}.
+\end{equation}
+In terms of the rates this says $\sigma\ge\omega^2/a$ for $\omega\ge a$. For a ring on which all forward rates are equal and all backward rates are equal, the two sides agree in the limit of many states at fixed $N$ \cite{OSB22}. For limit cycles in the limit of weak noise a bound of this form is a theorem \cite{SF25,NI25}. For single rings with arbitrary positive rates between neighbouring states, proofs of \eqref{eq:OSB} were recently announced by Qian and Yu \cite{QY26} and by Balfag\'on \cite{Bal26}, who also showed that the threshold $N\ge1/(2\pi)$ cannot be lowered.
+
+In general the conjecture is false. A certified counterexample with $12$ states is due to Jason \cite{Jas26}, and a candidate with two layers, one of them at equilibrium, was discussed in a blog post \cite{Cas26}, whose author had not yet verified it. Shiraishi \cite{Shi26} then constructed a sequence of clocks for which $\sigma/a$ tends to $0$ while $N$ converges to a positive number. So an inequality $\sigma\ge\kappa\,\omega^2/a$ fails for every $\kappa>0$ if all Markov processes are allowed. His clocks consist of three rings, or layers. One of them is driven and is visited very rarely, and the leading mode lives there. The rates do not depend on the phase, that is, on the position along the ring, but there is a weak current that circulates between the layers. Shiraishi explains that his construction stops working if this current is switched off, and he suggests to look for restricted classes of processes in which a bound holds.
+
+This paper treats layered clocks in which the exchange between the layers is in detailed balance. If, in addition, the rates do not depend on the phase, then \eqref{eq:OSB} still fails, but only by a bounded amount.
+
+\begin{definition}\label{def:clock}
+A \emph{clock with equilibrium exchange} is an irreducible continuous-time Markov chain with states $(r,i)$, where $r\in\{1,\dots,n\}$ is the \emph{layer} and $i\in\Z_m$ with $m\ge3$ is the \emph{phase}. It has the following properties.
+\begin{enumerate}[label=(\alph*),nosep]
+\item \emph{Rotation invariance.} The rate from $(r,i)$ to $(s,i+d)$ is a number $k_{rs}(d)$ that does not depend on $i$.
+\item \emph{Equilibrium exchange.} If $p$ is the stationary distribution, then $p(x)k(x,y)=p(y)k(y,x)$ for all states $x,y$ in different layers.
+\item \emph{Oscillation.} Let $a>0$ be the minimum of $-\re\lambda$ over all nonzero eigenvalues $\lambda$ of the generator. There is an eigenvalue $-a+\ii\omega$ with $\omega>0$.
+\end{enumerate}
+\end{definition}
+
+In (c) all eigenvalues compete, including the real ones and those that describe the relaxation between the layers. A real eigenvalue $-a$ is allowed in addition. If there are several eigenvalues $-a+\ii\omega$ with $\omega>0$, then $\omega$ denotes any one of them, and all statements below hold for each choice. In the simplest examples all jumps inside a layer go to neighbouring phases and the exchange does not change the phase, as in Figure~\ref{fig:clock}. The inequalities below hold for the general definition, and the optimal examples are of the simple kind. The definition refers to a given labelling of the states by layer and phase. The same chain may satisfy it for one labelling and not for another, and it is enough that one suitable labelling exists. The entropy production rate is
+\begin{equation}\label{eq:sigma}
+\sigma=\sum_{\{x,y\}}\bigl(p(x)k(x,y)-p(y)k(y,x)\bigr)\log\frac{p(x)k(x,y)}{p(y)k(y,x)} ,
+\end{equation}
+where the sum is over all unordered pairs of states. A pair with two zero rates contributes $0$, and a pair with exactly one zero rate contributes $+\infty$. We put
+\[
+\rho=\frac\omega a=2\pi N .
+\]
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2mm]},font=\small]
+\def\rx{2.6}\def\ry{0.42}
+\foreach \y/\c in {0/ink,1.2/ink,2.4/ink,3.6/pine}{
+  \draw[\c!45,thin] (0,\y) ellipse [x radius=\rx,y radius=\ry];
+}
+\foreach \t/\g in {10/30,50/30,90/30,130/30,170/30,210/85,250/85,290/85,330/85}{
+  \foreach \y in {0,1.2,2.4}{
+    \draw[<->,gray!\g,thin,shorten <=2.2pt,shorten >=2.2pt] ({\rx*cos(\t)},{\y+\ry*sin(\t)}) -- ({\rx*cos(\t)},{\y+1.2+\ry*sin(\t)});
+  }
+}
+\foreach \t/\g in {10/35,50/35,90/35,130/35,170/35,210/100,250/100,290/100,330/100}{
+  \foreach \y in {0,1.2,2.4}{\fill[ink!\g] ({\rx*cos(\t)},{\y+\ry*sin(\t)}) circle (1.9pt);}
+  \fill[pine!\g] ({\rx*cos(\t)},{3.6+\ry*sin(\t)}) circle (1.9pt);
+}
+\foreach \t in {210,250,290}{
+  \draw[->,pine,very thick] ({\rx*cos(\t+5)},{3.6+\ry*sin(\t+5)}) arc [start angle={\t+5},end angle={\t+35},x radius=\rx,y radius=\ry];
+  \draw[<->,ink,thick] ({\rx*cos(\t+5)},{\ry*sin(\t+5)}) arc [start angle={\t+5},end angle={\t+35},x radius=\rx,y radius=\ry];
+}
+\node[anchor=west,align=left,text width=7.4cm] at (3.25,3.6) {\textcolor{pine}{\textbf{driven layer}}, visited with small probability $\eps$. The forward rate is larger than the backward rate.};
+\node[anchor=west,align=left,text width=7.4cm] at (3.25,1.8) {\textcolor{ink}{\textbf{auxiliary layers}}, no drive. The exchange (vertical arrows) keeps the phase and is in detailed balance.};
+\node[anchor=west,align=left,text width=7.4cm] at (3.25,0) {\textcolor{ink}{\textbf{last layer}}, equal rates in both directions. Here the jumps along the ring damp the oscillation.};
+\end{tikzpicture}
+\caption{A clock with equilibrium exchange. Each ring is a layer, and the position on the ring is the phase. The nearly optimal clocks have this shape, with many phases and many layers. In addition, they have exchange between all pairs of auxiliary layers, which is not drawn.}\label{fig:clock}
+\end{figure}
+
+Let $B(p,q)=\int_0^1t^{p-1}(1-t)^{q-1}\dd t$ be the beta function.
+
+\begin{theorem}\label{thm:main}
+Let $c=\frac18B\bigl(\frac34,\frac12\bigr)^2=0.717770\ldots$ and
+\[
+\Cs=2\pi c=\frac\pi4B\Bigl(\frac34,\frac12\Bigr)^2=4.5098819873\ldots .
+\]
+\begin{enumerate}[label=(\roman*),nosep]
+\item Every clock with equilibrium exchange satisfies
+\begin{equation}\label{eq:main}
+\frac\sigma a\ \ge\ \Bigl(\rho-\frac c2\Bigr)_+^2 .
+\end{equation}
+\item Consequently
+\begin{equation}\label{eq:add}
+\Delta S>4\pi^2N-\Cs ,\qquad\text{and}\qquad \Delta S\ge4\pi^2N-\Cs+\frac{\Cs^2}{16\pi^2N}\quad\text{if }\rho\ge\frac c2 .
+\end{equation}
+\item The constant $\Cs$ is optimal. If $\Ss(N)$ denotes the infimum of $\Delta S$ over all clocks with equilibrium exchange and all choices of $\omega$ that lead to the given $N$, then
+\[
+\lim_{N\to\infty}\bigl(4\pi^2N-\Ss(N)\bigr)=\sup_{N>0}\bigl(4\pi^2N-\Ss(N)\bigr)=\Cs .
+\]
+\end{enumerate}
+\end{theorem}
+
+Here $(t)_+=\max(t,0)$. For every $N>0$ there are such clocks, for example a single homogeneous ring with sufficiently many states. By \eqref{eq:add} the supremum is not attained by any clock, and a sequence of clocks can approach it only if $N\to\infty$. For $N=1$ the conjectured cost is $39.48$, and by \eqref{eq:add} the infimum in our class is at least $35.09$. For $N=10$ the numbers are $394.78$ and $390.28$. So the relative violation is small for good clocks, and for large $N$ the conjectured cost $4\pi^2N$ is asymptotically correct in this class.
+
+The assumption that the exchange rates do not depend on the phase cannot be dropped. By a clock with \emph{phase-dependent} equilibrium exchange we mean a chain as in Definition~\ref{def:clock}, except that the rates between different layers may depend on~$i$. Property (b) is still required, and the rates inside each layer are still independent of $i$.
+
+\begin{theorem}\label{thm:dep}
+For all $W>0$ and $\theta>0$ there is a clock with phase-dependent equilibrium exchange, whose stationary distribution is constant along each layer, such that $|\rho-W|<\theta$ and $\sigma/a<\theta$. In particular $4\pi^2N-\Delta S$ is unbounded in this class.
+\end{theorem}
+
+\paragraph{What is new and what is not.} That equilibrium exchange does not save the conjecture is due to Newton \cite{New26}. He considered two homogeneous rings with reversible exchange, one of them driven, proved that $\sigma a/\omega^2$ has the sharp infimum $\frac23$ under the condition $\omega\ge a$, and gave an explicit example with $32$ states. The idea to put the oscillation into a rare driven layer and to let it compete with the relaxation between the layers appears in \cite{Shi26,New26}. Shiraishi attributes the combination of a rare oscillating layer with equilibrium layers to the example discussed in \cite{Cas26}. The limiting values in \cite[Section~3]{New26} already lead to the curve of Section~\ref{sec:two} for two layers and $\rho>1$. Earlier, Kolchinsky \cite{Kol26} treated a particle on a ring with two internal states of equal probability, whose flips are in detailed balance, and proved for this example an inequality of the form \eqref{eq:OSB}, with frequency and correlation time defined by the phase current. The method by which we compare the values of the eigenfunction at the two ends of a jump is related to work of Goel \cite{Goe26}. He integrates a suitable vector field in the complex plane along the segment between the two values and obtains lower bounds for $\sigma$ in terms of the power spectrum of one bounded real observable. Cao and Xiao \cite{CX26} also combine a planar vector field with a scalar function, in order to bound the power spectrum. Their optimal processes, like those of Goel, combine a rare rotating component with a reversible background. We use another vector field and another function $U$. The new step is to compare the squared difference of $U$ (Lemma~\ref{lem:edge}) with the relaxation between the layers. To our knowledge the bound for an arbitrary number of layers, the optimal constant, and Theorem~\ref{thm:dep} are new. The curve in Section~\ref{sec:two}, for two layers of which one is not driven, is a refinement of Newton's result.
+
+\paragraph{What the result means.} The number $N$ in \eqref{eq:N} is a property of the spectrum. It can differ from the corresponding quantity defined by the phase current; see \cite{Kol26} for a comparison. Gu \cite{Gu26} proved a bound of the form \eqref{eq:OSB} with an additional factor that measures how evenly the leading mode is spread over the states, and pointed out that a bound without such a factor may fail for localized modes. In the clocks that we use to approach $\Cs$, the mode is concentrated in a layer of probability $\eps$, and $\eps\to0$. The contribution of this mode to the stationary autocovariance of an observable that is bounded by $1$ is then at most of order $\eps$ (Remark~\ref{rem:signal}). So Theorem~\ref{thm:main} describes how far the leading eigenvalue can be separated from the dissipation in this class, and it should not be read as the minimal cost of a visible oscillation.
+
+\paragraph{Idea of the proof.} Rotation invariance replaces the clock by one complex number $f_r$ per layer. The driven layers turn these numbers at a cost, and the exchange pulls them together. The same exchange also relaxes the functions that are constant along each layer. No eigenvalue may be slower than $a$, so the exchange cannot be too weak. Section~\ref{sec:curve} constructs a vector field $F$ and a function $U$ on $\C$ that transfer this information to the oscillating mode, and Section~\ref{sec:lower} deduces the bound. In Section~\ref{sec:opt} the optimal auxiliary layers appear as an electrical ladder network whose voltages run along the curve from which $F$ was built.
+
+\section{A curve and an inequality in the plane}\label{sec:curve}
+
+Let
+\[
+A=\frac12\int_0^1\frac{\sqrt t}{\sqrt{1-t^2}}\dd t=\frac14B\Bigl(\frac34,\frac12\Bigr),\qquad c=2A^2 .
+\]
+The second expression for $A$ follows from the substitution $t^2=u$. For $0<k\le1$ define
+\begin{equation}\label{eq:curve}
+x=\frac1{2\sqrt k}\int_k^1\frac{\sqrt t}{\sqrt{1-t^2}}\dd t,\qquad y=\sqrt{1-k^2}-kx .
+\end{equation}
+We let $k$ decrease from $1$ to $0$ and use $x$ as the parameter of the curve $(x,y)$; see Figure~\ref{fig:curve}.
+
+\begin{lemma}\label{lem:curve}
+The variable $x$ increases from $0$ to $\infty$, and $k$ and $y$ are smooth functions of $x\in[0,\infty)$ with $\frac{\mathrm dy}{\mathrm dx}=k$ and $y(0)=0$. Near $x=0$ one has $k=1-2x^2+O(x^4)$. For $x>0$ we have $0<y<x$ and $y<1$. As $x\to\infty$, both $x^2k$ and $x(1-y)$ converge to $A^2$. Moreover
+\begin{equation}\label{eq:scalar}
+(xy)^2\le x^2-y^2\le(xy)^2+c\,xy\qquad(x\ge0).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Differentiating \eqref{eq:curve} gives
+\begin{equation}\label{eq:dx}
+\frac{\mathrm dx}{\mathrm dk}=-\frac1{2k}\Bigl(x+\frac k{\sqrt{1-k^2}}\Bigr)<0,\qquad
+\frac{\mathrm dy}{\mathrm dk}=-\frac k{\sqrt{1-k^2}}-x-k\frac{\mathrm dx}{\mathrm dk}=2k\frac{\mathrm dx}{\mathrm dk}-k\frac{\mathrm dx}{\mathrm dk}=k\frac{\mathrm dx}{\mathrm dk}.
+\end{equation}
+Hence $x$ increases when $k$ decreases, and $\mathrm dy/\mathrm dx=k$. With $k=\cos\vartheta$ we have $x=\frac1{2\sqrt{\cos\vartheta}}\int_0^\vartheta\sqrt{\cos\varphi}\dd\varphi$, which is an odd analytic function of $\vartheta$ near $0$ with $x=\frac\vartheta2+O(\vartheta^3)$. So $k$ is an even analytic function of $x$ near $0$, and $k=1-2x^2+O(x^4)$. As $k\to0$ the integral in \eqref{eq:curve} tends to $2A$. This gives $x\to\infty$ and $x^2k\to A^2$, and
+\[
+x(1-y)=x\bigl(1-\sqrt{1-k^2}\bigr)+kx^2\to A^2 .
+\]
+Since $0<k<1$ for $x>0$, the function $y$ is increasing with $0<y<x$, and its limit is $1$.
+
+It remains to prove \eqref{eq:scalar}. Put $q=y/x\in(0,1)$ for $x>0$. By \eqref{eq:curve} we have
+\begin{equation}\label{eq:key}
+y+kx=\sqrt{1-k^2},\qquad\text{that is,}\qquad x^2(q+k)^2=1-k^2 .
+\end{equation}
+Primes denote derivatives with respect to $x$. Clearly $xq'=k-q$.
+
+\emph{Step 1: $k<q^2$ for all $x>0$.} Integrating $y'=k$ gives $q=1-\frac23x^2+O(x^4)$, hence $k-q^2=-\frac23x^2+O(x^4)<0$ for small $x$. Suppose that $k=q^2$ holds somewhere, and consider the smallest such $x$. There $(k-q^2)'\ge0$. By \eqref{eq:dx} and \eqref{eq:key},
+\[
+xk'=-\frac{2k}{1+\frac k{x\sqrt{1-k^2}}}=-\frac{2k}{1+\frac{k(q+k)}{1-k^2}} .
+\]
+At a point with $k=q^2$ we have $\frac{k(q+k)}{1-k^2}=\frac{q^3(1+q)}{(1-q^2)(1+q^2)}=\frac{q^3}{(1-q)(1+q^2)}$ and $x(q^2)'=2q(k-q)=-2q^2(1-q)$. Therefore
+\[
+x(k-q^2)'=2q^2\Bigl(1-q-\frac1{1+\frac{q^3}{(1-q)(1+q^2)}}\Bigr).
+\]
+The bracket is negative, because $(1-q)\bigl(1+\frac{q^3}{(1-q)(1+q^2)}\bigr)=1-q+\frac{q^3}{1+q^2}<1$. This is a contradiction.
+
+\emph{Step 2: monotonicity.} Let $H=\frac xy-\frac yx-xy=\frac1q-q-xy$. By \eqref{eq:key}, $x(xy)'=x(y+kx)=x^2(q+k)=\frac{1-k^2}{q+k}$. Hence
+\[
+xH'=\Bigl(1+\frac1{q^2}\Bigr)(q-k)-\frac{1-k^2}{q+k}
+=\frac{(q^2+1)(q^2-k^2)-q^2(1-k^2)}{q^2(q+k)}=\frac{q^4-k^2}{q^2(q+k)}>0
+\]
+by Step 1. For $x\to0$ we have $q\to1$ and $H\to0$. For $x\to\infty$ we have $H=\frac{x(1-y)(1+y)}y-\frac yx\to2A^2=c$. So $0<H<c$ for all $x>0$. Multiplication by $xy$ gives $0<x^2-y^2-(xy)^2<c\,xy$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{scope}[x=1.25cm,y=2.3cm]
+\draw[->] (0,0) -- (4.95,0) node[right] {$x$};
+\draw[->] (0,0) -- (0,1.2) node[left] {$y$};
+\draw[gray,dashed] (0,1) node[left,black] {$1$} -- (4.8,1);
+\draw[gray,thin] (0,0) -- (1.12,1.12) node[right,black] {$y=x$};
+\foreach \t in {1,2,3,4} \draw (\t,0.02) -- (\t,-0.02) node[below] {$\t$};
+\draw[ink,very thick] plot[smooth] coordinates {(0.00,0.0000) (0.10,0.0993) (0.20,0.1949) (0.30,0.2835) (0.40,0.3632) (0.50,0.4332) (0.60,0.4936) (0.70,0.5453) (0.80,0.5894) (0.90,0.6269) (1.00,0.6589) (1.20,0.7101) (1.40,0.7488) (1.60,0.7788) (1.80,0.8026) (2.00,0.8219) (2.40,0.8511) (2.80,0.8722) (3.20,0.8881) (3.60,0.9004) (4.00,0.9104) (4.40,0.9185) (4.60,0.9220)};
+\node[ink] at (3.4,0.72) {$(x,y)$, slope $k$};
+\end{scope}
+\begin{scope}[xshift=7.6cm,x=1.25cm,y=3.2cm]
+\draw[->] (0,0) -- (4.95,0) node[right] {$x$};
+\draw[->] (0,0) -- (0,0.865);
+\draw[gray,dashed] (0,0.71777) node[left,black] {$c$} -- (4.8,0.71777);
+\foreach \t in {1,2,3,4} \draw (\t,0.0144) -- (\t,-0.0144) node[below] {$\t$};
+\draw[pine,very thick] plot[smooth] coordinates {(0,0) (0.10,0.0033) (0.20,0.0130) (0.30,0.0283) (0.40,0.0482) (0.50,0.0714) (0.60,0.0966) (0.80,0.1492) (1.00,0.1999) (1.20,0.2459) (1.40,0.2864) (1.60,0.3216) (1.80,0.3522) (2.00,0.3788) (2.40,0.4226) (2.80,0.4568) (3.20,0.4841) (3.60,0.5064) (4.00,0.5248) (4.40,0.5403) (4.60,0.5472)};
+\node[pine] at (3.2,0.25) {$H=\dfrac xy-\dfrac yx-xy$};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: the curve \eqref{eq:curve}, which approaches the line $y=1$ like $1-A^2/x$. Right: the function $H$ from the proof of Lemma~\ref{lem:curve}, which increases slowly from $0$ to $c=0.7177\ldots$.}\label{fig:curve}
+\end{figure}
+
+We identify $\C$ with $\R^2$ and write $v\cdot w=\re(\bar vw)$ for the scalar product. On the curve we put
+\[
+z=x-\ii y .
+\]
+Since $x$ and $y$ increase, $|z|$ increases from $0$ to $\infty$. So every $v\ne0$ has a unique representation $v=\ee^{\ii\vartheta}z$ with $z$ on the curve and $\vartheta\in\R/2\pi\Z$. We define
+\begin{equation}\label{eq:FU}
+F(\ee^{\ii\vartheta}z)=\ee^{\ii\vartheta}\bar z,\qquad U(\ee^{\ii\vartheta}z)=xy,\qquad F(0)=0,\quad U(0)=0 .
+\end{equation}
+Then $F$ and $U$ are continuous on $\C$, continuously differentiable outside $0$, and
+\begin{equation}\label{eq:cov}
+F(\ee^{\ii\varphi}v)=\ee^{\ii\varphi}F(v),\qquad U(\ee^{\ii\varphi}v)=U(v)\qquad(\varphi\in\R).
+\end{equation}
+Furthermore, if $v=\ee^{\ii\vartheta}z$, then
+\begin{equation}\label{eq:FvU}
+F(v)\cdot v=\re(z^2)=x^2-y^2,\qquad F(v)\cdot\ii v=\re(\ii z^2)=2xy=2U(v).
+\end{equation}
+
+\begin{lemma}\label{lem:edge}
+For all $v,w\in\C$ we have $\bigl(F(v)-F(w)\bigr)\cdot(v-w)\ge\bigl(U(v)-U(w)\bigr)^2$.
+\end{lemma}
+
+\begin{proof}
+Consider first a continuously differentiable path $v(\tau)=\ee^{\ii\vartheta(\tau)}z(\tau)$ that avoids $0$, and let dots denote derivatives with respect to $\tau$. By Lemma~\ref{lem:curve} we have $\dot z=(1-\ii k)\dot x$, so
+\[
+\ee^{-\ii\vartheta}\dot v=(1-\ii k)\dot x+\ii\dot\vartheta z,\qquad
+\ee^{-\ii\vartheta}\tfrac{\mathrm d}{\mathrm d\tau}F(v)=(1+\ii k)\dot x+\ii\dot\vartheta\bar z .
+\]
+The complex conjugate of the second expression is $(1-\ii k)\dot x-\ii\dot\vartheta z$. Multiplying it by the first one we obtain
+\begin{align*}
+\tfrac{\mathrm d}{\mathrm d\tau}F(v)\cdot\dot v
+&=\re\bigl[(1-\ii k)^2\dot x^2+\dot\vartheta^2z^2\bigr]=(1-k^2)\dot x^2+(x^2-y^2)\dot\vartheta^2\\
+&\ge(1-k^2)\dot x^2=(y+kx)^2\dot x^2=\bigl(\tfrac{\mathrm d}{\mathrm d\tau}U(v)\bigr)^2 .
+\end{align*}
+Here we used $y<x$, \eqref{eq:key}, and $(xy)'=y+kx$. Now let $v(\tau)=w+\tau(v-w)$ with $0\le\tau\le1$. Then $\dot v=v-w$ is constant. If the segment avoids $0$, then integration and the Cauchy inequality give
+\[
+\bigl(F(v)-F(w)\bigr)\cdot(v-w)=\int_0^1\tfrac{\mathrm d}{\mathrm d\tau}F(v(\tau))\cdot\dot v\dd\tau\ge\int_0^1\bigl(\tfrac{\mathrm d}{\mathrm d\tau}U(v(\tau))\bigr)^2\dd\tau\ge\bigl(U(v)-U(w)\bigr)^2 .
+\]
+If the segment contains $0$, let $w_n\to w$ and $v_n\to v$ be such that the segments from $w_n$ to $v_n$ avoid $0$, and use the continuity of $F$ and $U$.
+\end{proof}
+
+The only term that was dropped before the Cauchy inequality is $(x^2-y^2)\dot\vartheta^2$. So for two points on the same rotated copy of the curve that approach each other at a fixed positive $x$, the two sides agree to leading order. We shall meet this case in Section~\ref{sec:opt}.
+
+\section{The lower bound}\label{sec:lower}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(i) and (ii)]
+Multiplying all rates by a constant changes $\sigma$, $a$, and $\omega$ by the same factor. So we may assume $a=1$, and then $\omega=\rho$. We may also assume $\sigma<\infty$.
+
+\emph{Step 1: reduction to one mode.} By rotation invariance and uniqueness of the stationary distribution, $p(r,i)=\pi_r/m$ with $\pi_r>0$ and $\sum_r\pi_r=1$. For numbers $g_r$ we write $\av g=\sum_r\pi_rg_r$. Equilibrium exchange means
+\begin{equation}\label{eq:db}
+\pi_rk_{rs}(d)=\pi_sk_{sr}(-d)\qquad(r\ne s,\ d\in\Z_m).
+\end{equation}
+Let $L$ be the generator acting on functions, $(L\phi)(x)=\sum_yk(x,y)(\phi(y)-\phi(x))$. It commutes with the rotation $i\mapsto i+1$. Hence the eigenspace for the eigenvalue $-1+\ii\rho$ contains a function of the form $\phi(r,i)=\ee^{\ii ti}f_r$ with $t\in\frac{2\pi}m\Z$ and $f=(f_r)\ne0$. For this function the eigenvalue equation reads
+\begin{equation}\label{eq:ev}
+(-1+\ii\rho)f_r=(-D_r+\ii w_r)f_r+(Kf)_r,\qquad (Kf)_r=\sum_{s\ne r}\sum_dk_{rs}(d)\bigl(\ee^{\ii td}f_s-f_r\bigr),
+\end{equation}
+where $D_r=\sum_dk_{rr}(d)(1-\cos td)\ge0$ and $w_r=\sum_dk_{rr}(d)\sin td$.
+
+\emph{Step 2: entropy production.} By \eqref{eq:db} the exchange does not contribute to $\sigma$. With $j_d=k_{rr}(d)-k_{rr}(-d)$ and $T_d=k_{rr}(d)+k_{rr}(-d)$ we get $\sigma=\sum_r\pi_r\sigma_r$ and
+\[
+\sigma_r=\frac12\sum_{d\ne0}j_d\log\frac{k_{rr}(d)}{k_{rr}(-d)}\ge\sum_{d\ne0}\frac{j_d^2}{T_d},
+\]
+because $(\alpha-\beta)\log\frac\alpha\beta\ge\frac{2(\alpha-\beta)^2}{\alpha+\beta}$ for $\alpha,\beta>0$. Terms with $T_d=0$ are omitted. On the other hand $w_r=\frac12\sum_dj_d\sin td$ and $D_r=\frac12\sum_dT_d(1-\cos td)$. Since $\sin^2td=(1+\cos td)(1-\cos td)\le2(1-\cos td)$, the Cauchy inequality yields
+\begin{equation}\label{eq:wD}
+w_r^2\le\frac12\sum_{d\ne0}\frac{2j_d^2}{T_d}\cdot\frac12\sum_dT_d(1-\cos td)\le\sigma_rD_r .
+\end{equation}
+In particular $w_r=0$ if $D_r=0$. For every $r$ and every real number $U_r$ it follows that
+\begin{equation}\label{eq:square}
+2w_rU_r-D_rU_r^2\le\sigma_r .
+\end{equation}
+
+\emph{Step 3: the spectral gap between the layers.} The generator $L$ maps functions that depend only on $r$ to such functions, and there it acts as the generator $Q$ of the chain on the layers with rates $Q_{rs}=\sum_dk_{rs}(d)$. This chain is irreducible, and by \eqref{eq:db} it is reversible with respect to $\pi$. The eigenvalues of $Q$ are eigenvalues of $L$. By the definition of $a=1$, all nonzero eigenvalues of $-Q$ are at least $1$. So every real vector $g$ satisfies
+\begin{equation}\label{eq:gap}
+\Var(g):=\av{g^2}-\av g^2\le\E(g):=\frac12\sum_{r\ne s}\pi_rQ_{rs}(g_r-g_s)^2 .
+\end{equation}
+
+\emph{Step 4: testing with $F$.} Let $U_r=U(f_r)$. We claim that
+\begin{equation}\label{eq:test}
+-\sum_r\pi_rF(f_r)\cdot(Kf)_r\ge\E(U).
+\end{equation}
+By \eqref{eq:db} and \eqref{eq:cov}, exchanging the names of $r$ and $s$ and replacing $d$ by $-d$ gives
+\begin{align*}
+-\sum_r\pi_rF(f_r)\cdot(Kf)_r&=\sum_{r\ne s,\,d}\pi_rk_{rs}(d)F(f_r)\cdot\bigl(f_r-\ee^{\ii td}f_s\bigr)\\
+&=\sum_{r\ne s,\,d}\pi_rk_{rs}(d)F(f_s)\cdot\bigl(f_s-\ee^{-\ii td}f_r\bigr)
+=\sum_{r\ne s,\,d}\pi_rk_{rs}(d)F(\ee^{\ii td}f_s)\cdot\bigl(\ee^{\ii td}f_s-f_r\bigr).
+\end{align*}
+Taking the mean of the first and the last expression we find
+\[
+\frac12\sum_{r\ne s,\,d}\pi_rk_{rs}(d)\bigl(F(f_r)-F(\ee^{\ii td}f_s)\bigr)\cdot\bigl(f_r-\ee^{\ii td}f_s\bigr),
+\]
+and by Lemma~\ref{lem:edge} and $U(\ee^{\ii td}f_s)=U_s$ this is at least $\E(U)$.
+
+\emph{Step 5: conclusion.} By \eqref{eq:ev} we have $-(Kf)_r=(1-D_r)f_r+(w_r-\rho)\ii f_r$. Let $B_r=F(f_r)\cdot f_r$. Then \eqref{eq:FvU}, \eqref{eq:test}, and \eqref{eq:gap} show
+\[
+\av{U^2}-\av U^2\le\av{(1-D)B+2(w-\rho)U}.
+\]
+The estimate \eqref{eq:scalar} says $U_r^2\le B_r\le U_r^2+cU_r$. We use the upper estimate for the term $B_r$ and the lower one for the term $-D_rB_r$. The terms $\av{U^2}$ cancel. With \eqref{eq:square} and $M=\av U$ this gives
+\begin{equation}\label{eq:M}
+-M^2\le cM-2\rho M+\av{2wU-DU^2}\le(c-2\rho)M+\sigma .
+\end{equation}
+The eigenvector $f$ may be multiplied by any $s>0$. Since $U$ is continuous, vanishes at $0$, and tends to infinity at infinity, $M$ takes all positive values when $s$ varies. If $\rho>\frac c2$, we choose $M=\rho-\frac c2$ and obtain $\sigma\ge(2\rho-c)M-M^2=(\rho-\frac c2)^2$. This is \eqref{eq:main}, and for $\rho\le\frac c2$ there is nothing to prove.
+
+\emph{Step 6: the additive form.} We have $\Delta S=2\pi\sigma/\rho$. If $\rho\ge\frac c2$, then
+\[
+\Delta S\ge\frac{2\pi}\rho\Bigl(\rho-\frac c2\Bigr)^2=2\pi\rho-2\pi c+\frac{\pi c^2}{2\rho}=4\pi^2N-\Cs+\frac{\Cs^2}{16\pi^2N}.
+\]
+If $\rho<\frac c2$, then $4\pi^2N-\Cs=2\pi(\rho-c)<0\le\Delta S$.
+\end{proof}
+
+\begin{remark}\label{rem:hyp}
+(a) For a single layer, \eqref{eq:ev} says $D_1=1$ and $w_1=\rho$, and \eqref{eq:wD} gives $\sigma\ge\rho^2$. So a homogeneous ring satisfies the conjectured inequality for every $N$, and any saving comes from the other layers.
+
+(b) The sum \eqref{eq:sigma} resolves all transitions of the chain. If $\sigma$ is estimated only from the motion in some observed layers, the theorem does not apply.
+
+(c) It is essential that $a$ is the smallest decay rate in the whole spectrum. Take a driven homogeneous ring with slowest eigenvalues $-1\pm\ii\rho$ and an undriven ring with slowest decay rate $2$, and connect them by very weak exchange in detailed balance such that the driven ring has probability $\eps$. The slowest nonreal pair stays close to $-1\pm\ii\rho$, while $\sigma$ is proportional to $\eps$. Theorem~\ref{thm:main} is not violated, since the exchange itself relaxes more slowly and has a real eigenvalue close to $0$.
+\end{remark}
+
+\section{Optimality of the constant}\label{sec:opt}
+
+We now construct clocks as in Figure~\ref{fig:clock}. There is one driven layer, numbered $0$, and there are auxiliary layers $1,\dots,n$ that form a path. In this section the letters $K$ and $H$ have a new meaning. In particular, $K$ is now positive semidefinite.
+
+\subsection{Reduction to a ladder network}
+
+A \emph{path} is given by masses $p_1,\dots,p_n>0$ with $\sum_jp_j=1$ and by resistances $r_1,\dots,r_n>0$. On $\C^n$ we use the scalar product $\av{u,v}_p=\sum_jp_j\bar u_jv_j$. Let $K$ be the positive semidefinite operator with
+\[
+\av{v,Kv}_p=\sum_{j=1}^{n-1}\frac{|v_j-v_{j+1}|^2}{r_j},
+\]
+and let $d$ be the diagonal matrix with entries $0,\dots,0,\frac1{p_nr_n}$. Let $b=(\frac1{p_1},0,\dots,0)$, so that $\av{b,v}_p=v_1$, and let $\one=(1,\dots,1)$. The kernel of $K$ is spanned by $\one$. Hence $K+d$ is positive definite, and $K$ is invertible on the space of vectors $v$ with $\av{\one,v}_p=0$, which contains $b-\one$. We define
+\begin{equation}\label{eq:ZB}
+Z=\av{b,(K+d+\ii)^{-1}b}_p,\qquad R=\av{b-\one,K^{-1}(b-\one)}_p .
+\end{equation}
+Both have a meaning as electrical networks; see Figure~\ref{fig:ladder}. The vector $v=(K+d+\ii)^{-1}b$ satisfies $p_j((K+d)v)_j+\ii p_jv_j=\delta_{j1}$. So it is the vector of voltages if a unit current enters at node $1$, neighbouring nodes are joined by resistors $r_1,\dots,r_{n-1}$, node $n$ is connected to the ground by $r_n$, and each node $j$ leaks the current $\ii p_jv_j$. The number $Z=v_1$ is the input impedance. For $R$, let $K\phi=b-\one$. Then the current from node $j$ to $j+1$ is $\frac{\phi_j-\phi_{j+1}}{r_j}=1-\sum_{l\le j}p_l=\sum_{l>j}p_l$, and therefore
+\begin{equation}\label{eq:R}
+R=\av{\phi,K\phi}_p=\sum_{j=1}^{n-1}r_j\Bigl(\sum_{l>j}p_l\Bigr)^2 .
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>={Stealth[length=2mm]},x=1cm,y=1cm]
+\newcommand{\res}[3]{\draw[thick] (#1,0) -- (#1+0.55,0) (#1+1.45,0) -- (#2,0); \draw[thick,fill=white] (#1+0.55,-0.13) rectangle (#1+1.45,0.13); \node[above] at (#1+1,0.13) {#3};}
+\draw[->,thick,pine] (-1.3,0) -- (-0.1,0) node[midway,above] {$1$};
+\res{0}{2}{$r_1$}
+\res{2}{4}{$r_2$}
+\draw[thick] (4,0) -- (4.5,0); \draw[thick,dotted] (4.5,0) -- (5.5,0); \draw[thick] (5.5,0) -- (6,0);
+\res{6}{8}{$r_{n-1}$}
+\res{8}{10}{$r_n$}
+\draw[thick] (10,0) -- (10,-0.5) (9.7,-0.5) -- (10.3,-0.5) (9.8,-0.6) -- (10.2,-0.6) (9.9,-0.7) -- (10.1,-0.7);
+\foreach \x/\l in {0/1,2/2,4/3,6/{n-1},8/n}{
+ \draw[->,gray] (\x,-0.07) -- (\x,-0.95); \fill[ink] (\x,0) circle (2.2pt);
+ \node[below] at (\x,-0.95) {$\ii p_{\l}v_{\l}$};}
+\end{tikzpicture}
+\caption{The ladder network behind $Z$. The driven layer feeds in a unit current at node $1$. The voltage $v_j$ is, up to a common factor, the amplitude of the oscillating mode in layer $j$.}\label{fig:ladder}
+\end{figure}
+
+\begin{proposition}\label{prop:red}
+For every path, $\displaystyle\liminf_{N\to\infty}\bigl(4\pi^2N-\Ss(N)\bigr)\ge2\pi(\re Z-R)$.
+\end{proposition}
+
+\begin{proof}
+Fix the path and a number $\eta>0$. We always take $\eps<1$ so small that the number $u$ defined below is positive. The parameters are chosen in the order $\rho$ large, then $\eps>0$ small depending on $\rho$, then $m$ large depending on $\rho$ and $\eps$. The goal is a clock with leading eigenvalues $-1\pm\ii\rho$.
+
+\emph{The clock.} Layer $0$ has probability $\eps$, and layer $j\ge1$ has probability $(1-\eps)p_j$. Put
+\[
+g=\frac\eps{1-\eps},\qquad \alpha=-1+\frac{R+\eta}\rho,\qquad u=1+\eps\alpha .
+\]
+The exchange keeps the phase. Its rate from layer $0$ to layer $1$ is $u$, and the rate from $1$ to $0$ is $gu/p_1$. These rates are in detailed balance. Among the auxiliary layers the exchange has the generator $-H$ with
+\[
+H=1-\Pi+\rho K,\qquad \Pi v=\av{\one,v}_p\one .
+\]
+The part $1-\Pi$ means that every auxiliary layer $j$ is left towards every other auxiliary layer $l$ with rate $p_l$. So the exchange connects all these layers, and only the part $\rho K$ follows the path. So $-H$ is a generator that is reversible with respect to $(p_j)$. Inside the layers only jumps to neighbouring phases occur. With $t=2\pi/m$, the forward and backward rates of layer $0$ are
+\begin{equation}\label{eq:rates}
+h^\pm=\frac12\Bigl(\frac\delta{1-\cos t}\pm\frac w{\sin t}\Bigr),
+\end{equation}
+where $\delta$ and $w$ are chosen below. Layer $n$ has both rates equal to $\frac{\rho}{2p_nr_n(1-\cos t)}$, and the other layers have no jumps inside. The chain is irreducible, because all layers are connected at each phase and layer $0$ connects the phases.
+
+Consider functions $\ee^{\ii tji}f_r$, the \emph{mode} $j$. The jumps inside layer $r$ contribute $-d_jD_r+\ii b_jw_r$ to the diagonal of the generator, where
+\begin{equation}\label{eq:dj}
+d_j=\frac{1-\cos jt}{1-\cos t}=\frac{\sin^2(jt/2)}{\sin^2(t/2)},\qquad b_j=\frac{\sin jt}{\sin t},
+\end{equation}
+and $(D_r,w_r)$ is $(\delta,w)$ for $r=0$, $(\frac\rho{p_nr_n},0)$ for $r=n$, and $(0,0)$ otherwise. So the negative of the generator in mode $j$ is
+\[
+X_j=\begin{pmatrix}u+d_j\delta-\ii b_jw&-ue_1^{\mathsf T}\\-gub&H+gu\beta+d_j\rho d\end{pmatrix},\qquad \beta=\operatorname{diag}(b),\quad e_1^{\mathsf T}v=v_1=\av{b,v}_p ,
+\]
+with $d_0=0$, $b_0=0$, and $d_1=b_1=1$. A number $\zeta$ that is not an eigenvalue of the lower right block is an eigenvalue of $X_j$ if and only if
+\begin{equation}\label{eq:schur}
+u+d_j\delta-\ii b_jw-\zeta-gu^2\bigl\langle b,(H+gu\beta+d_j\rho d-\zeta)^{-1}b\bigr\rangle_p=0 .
+\end{equation}
+
+\emph{Mode $0$.} For $\eps=0$ the matrix $X_0$ is block triangular, and its eigenvalues are $1$ and those of $H$, which are $0$ and numbers of the form $1+\rho\kappa$ with eigenvalues $\kappa>0$ of $K$. So $1$ is a simple eigenvalue. For small $\eps$ the eigenvalues of $X_0$ are real by detailed balance, $0$ is one of them, and all others except the one near $1$ are larger than $1$. By \eqref{eq:schur} the eigenvalue near $1$ is
+\[
+1+\eps\bigl(\alpha-\av{b,(H-1)^{-1}b}_p\bigr)+O(\eps^2).
+\]
+We have $H-1=\rho K-\Pi$. This operator maps $\one$ to $-\one$ and acts as $\rho K$ on the vectors orthogonal to $\one$. Writing $b=\one+(b-\one)$ we find $\av{b,(H-1)^{-1}b}_p=-1+\frac R\rho$. So the eigenvalue is $1+\eps\frac\eta\rho+O(\eps^2)$, and for small $\eps$ all nonzero eigenvalues of $X_0$ are larger than $1$.
+
+\emph{Mode $1$.} Let $\kappa_0>0$ be the smallest eigenvalue of $K+d$. We take $\rho>2/\kappa_0$. Since $1-\Pi\ge0$, we have $H+\rho d\ge\rho\kappa_0>2$. So the following numbers are well defined:
+\[
+\hat Z=gu^2\bigl\langle b,(H+gu\beta+\rho d-1+\ii\rho)^{-1}b\bigr\rangle_p,\qquad \delta=1-u+\re\hat Z,\qquad w=\rho-\im\hat Z .
+\]
+With this choice \eqref{eq:schur} holds for $j=1$ and $\zeta=1-\ii\rho$. Hence $-1+\ii\rho$ is an eigenvalue of the clock. As $\eps\to0$ we have $\delta\to0$ and $w\to\rho$, and $X_1$ converges to a block triangular matrix with the simple eigenvalue $1-\ii\rho$ and other eigenvalues in $[\rho\kappa_0,\infty)$. So for small $\eps$ all eigenvalues of $X_1$ except $1-\ii\rho$ have real part larger than $1$.
+
+\emph{Size of $\delta$.} Since $H+\rho d-1+\ii\rho=\rho(K+d+\ii)-\Pi$, we obtain
+\begin{equation}\label{eq:ell}
+\lim_{\eps\to0}\frac\delta\eps=-\alpha+\re\bigl\langle b,(\rho(K+d+\ii)-\Pi)^{-1}b\bigr\rangle_p=1+\frac{\re Z-R-\eta}\rho+O(\rho^{-2})=:\ell(\rho).
+\end{equation}
+For large $\rho$ this is positive, and then $\delta>0$ for small $\eps$. Also $w>0$ for small $\eps$, since $w\to\rho$. The numbers $\delta$ and $w$ do not depend on $m$. By \eqref{eq:rates}, both rates $h^\pm$ are positive if $\tan(t/2)<\delta/w$, which holds for large $m$.
+
+\emph{Modes $2\le j\le m/2$.} Let $m\ge6$. Then $t\le jt/2\le\frac\pi2$ and $d_j\ge\frac{\sin^2t}{\sin^2(t/2)}=4\cos^2(t/2)\ge3$. Suppose that $X_j$ has an eigenvalue $\zeta$ with $\re\zeta\le1$. The Hermitian part of $H+gu\beta+d_j\rho d-\zeta$ is at least $\rho\kappa_0-1>0$. So \eqref{eq:schur} holds, and its real part gives
+\[
+3\delta\le d_j\delta\le1-u+\frac{gu^2\av{b,b}_p}{\rho\kappa_0-1}.
+\]
+Divided by $\eps$, the left side tends to $3\ell(\rho)$ and the right side to $-\alpha+\frac{\av{b,b}_p}{\rho\kappa_0-1}$ as $\eps\to0$. For $\rho\to\infty$ these limits tend to $3$ and $1$. So if $\rho$ is large enough, the inequality is false for all sufficiently small $\eps$, uniformly in $m$ and $j$. Hence all eigenvalues of $X_j$ have real part larger than $1$. The modes $m-j$ are complex conjugates of the modes $j$.
+
+\emph{Cost.} We have shown that, for $\rho\ge\rho_0$, $\eps\le\eps_0(\rho)$, and $m\ge m_0(\rho,\eps)$, the chain is a clock with equilibrium exchange, $a=1$, and $\omega=\rho$. Its entropy production rate is
+\[
+\sigma=\eps(h^+-h^-)\log\frac{h^+}{h^-}=\frac{2\eps w}{\sin t}\artanh\Bigl(\frac w\delta\tan\frac t2\Bigr)\ \xrightarrow{\,m\to\infty\,}\ \frac{\eps w^2}\delta\ \xrightarrow{\,\eps\to0\,}\ \frac{\rho^2}{\ell(\rho)} .
+\]
+Therefore $\Ss(N)\le2\pi\rho/\ell(\rho)$ with $\rho=2\pi N$, and
+\[
+4\pi^2N-\Ss(N)\ge2\pi\rho\Bigl(1-\frac1{\ell(\rho)}\Bigr)\ \xrightarrow{\,\rho\to\infty\,}\ 2\pi(\re Z-R-\eta).
+\]
+Since $\eta>0$ was arbitrary, the proposition follows.
+\end{proof}
+
+\subsection{The optimal path}
+
+It remains to find paths for which $\re Z-R$ is close to $c$. Lemma~\ref{lem:edge} is nearly sharp if the values of the mode in neighbouring layers lie close together on the curve of Section~\ref{sec:curve}. So we look for a network whose voltages run along this curve.
+
+\begin{proposition}\label{prop:path}
+The supremum of $\re Z-R$ over all paths is at least $c$.
+\end{proposition}
+
+\begin{proof}
+\emph{A continuous network.} Let $z=x-\ii y$ with $x\ge0$ be the curve of Lemma~\ref{lem:curve}, and let primes denote derivatives with respect to $x$. Define a function $\mu>0$ on $[0,\infty)$ by
+\[
+\mu(0)=1,\qquad\frac{\mu'}\mu=-\frac{yk'}{x+ky}.
+\]
+The right side is continuous, also at $0$, where $y\sim x$ and $k'\sim-4x$. Let
+\[
+I=\mu(1-\ii k),\qquad T=\mu\sqrt{1-k^2},\qquad s=\int_0^x\frac{\mathrm d\tilde x}{\mu(\tilde x)} .
+\]
+We claim that
+\begin{equation}\label{eq:ode}
+\mathrm dz=I\dd s,\qquad\mathrm dI=\ii z\dd T .
+\end{equation}
+The first equation is $\mathrm dz=(1-\ii k)\dd x$. For the second one we compute
+\[
+\frac{I'}\mu=\frac{\mu'}\mu(1-\ii k)-\ii k'=-\frac{k'}{x+ky}\bigl[y(1-\ii k)+\ii(x+ky)\bigr]=-\frac{k'}{x+ky}(y+\ii x)=-\frac{k'}{x+ky}\,\ii z .
+\]
+So $\mathrm dI=\ii z\dd P$ with $\mathrm dP=-\frac{\mu k'}{x+ky}\dd x$. Since $T^2=\re(I^2)$ and
+\[
+\re(\ii zI)=-\im(zI)=-\mu\im\bigl((x-\ii y)(1-\ii k)\bigr)=\mu(y+kx)=\mu\sqrt{1-k^2}=T,
+\]
+we get $T\dd T=\re(I\dd I)=\re(\ii zI)\dd P=T\dd P$. For $x>0$ we have $T>0$, hence $\mathrm dT=\mathrm dP$, and this extends to $x=0$ by continuity. This proves \eqref{eq:ode}. It also shows that $T$ is strictly increasing, because $k'<0$, and that $T(0)=0$.
+
+Equation \eqref{eq:ode} describes a continuous version of the ladder. The variable $s$ is the resistance counted from the ground, $T$ is the mass between the ground and the present point, $z$ is the voltage, and $I$ is the current towards the ground.
+
+\emph{Discretization.} Fix $X>0$ and write $M=T(X)$, and $z_X$, $I_X$, $y$, $k$ for the values at $x=X$. Divide the interval $[0,s(X)]$ by points $0=s_0<s_1<\dots<s_n=s(X)$, and let $T_l$ be the value of $T$ at $s_l$. The path is
+\[
+r_{n+1-l}=M(s_l-s_{l-1}),\qquad p_{n+1-l}=\frac{T_l-T_{l-1}}M\qquad(1\le l\le n).
+\]
+Node $n+1-l$ thus sits at $s_l$, and $\sum_jp_j=1$. Starting at the ground with $V_0=0$ and $I_0=I(0)=1-\ii$, let
+\[
+V_l=V_{l-1}+I_{l-1}(s_l-s_{l-1}),\qquad I_l=I_{l-1}+\ii V_l(T_l-T_{l-1}).
+\]
+These are the network equations for the path, with voltage $MV_l$ and current $I_{l-1}$ in the resistor between $s_l$ and $s_{l-1}$. The current that enters at node $1$ is $I_n$. It is not $0$, because otherwise all voltages and currents would vanish, while $I_0\ne0$. So $Z=MV_n/I_n$.
+
+As functions of $s\in[0,s(X)]$, the quantities $z$, $I$, and $T$ are Lipschitz continuous. For $T$ this holds since $\frac{\mathrm dT}{\mathrm ds}=-\frac{\mu^2k'}{x+ky}$ is bounded, also near $0$. By \eqref{eq:ode}, the exact values $z(s_l)$ and $I(s_l)$ satisfy the recursion up to errors $O((s_l-s_{l-1})^2)$. The recursion is linear, and one step enlarges errors by a factor of at most $1+O(s_l-s_{l-1})$. So $V_n\to z_X$ and $I_n\to I_X\ne0$ when the mesh size tends to $0$. By \eqref{eq:R}, moreover,
+\[
+R=M\sum_{l=2}^n(s_l-s_{l-1})\Bigl(\frac{T_{l-1}}M\Bigr)^2\longrightarrow\frac1M\int_0^{s(X)}T^2\dd s .
+\]
+Hence $\re Z-R$ converges to
+\[
+J(X)=M\re\frac{z_X}{I_X}-\frac1M\int_0^{s(X)}T^2\dd s .
+\]
+
+\emph{Evaluation.} With $U=xy$ we have $\mathrm dU=(y+kx)\dd x=\sqrt{1-k^2}\,\mu\dd s=T\dd s$. By \eqref{eq:ode} and $\re(\ii z^2)=2U$,
+\[
+\mathrm d\re(zI)=\re(I^2)\dd s+\re(\ii z^2)\dd T=T^2\dd s+2U\dd T .
+\]
+Integration by parts gives $\int2U\dd T=2U(X)M-2\int T\dd U=2U(X)M-2\int T^2\dd s$, so
+\[
+\int_0^{s(X)}T^2\dd s=2U(X)M-\re(z_XI_X).
+\]
+Now insert $I_X=\mu(1-\ii k)$ and $M=\mu\sqrt{1-k^2}$. Since $\re\frac{z_X}{1-\ii k}=\frac{X+ky}{1+k^2}$ and $\re(z_X(1-\ii k))=X-ky$, we find
+\[
+J(X)=\sqrt{1-k^2}\,\frac{X+ky}{1+k^2}+\frac{X-ky}{\sqrt{1-k^2}}-2Xy .
+\]
+As $X\to\infty$ we have $k=O(X^{-2})$ and $y<1$. So $J(X)=2X(1-y)+o(1)\to2A^2=c$ by Lemma~\ref{lem:curve}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(iii)]
+By \eqref{eq:add}, $4\pi^2N-\Ss(N)\le\Cs$ for every $N$. By Propositions~\ref{prop:red} and~\ref{prop:path}, the lower limit for $N\to\infty$ is at least $2\pi c=\Cs$.
+\end{proof}
+
+\begin{remark}\label{rem:class}
+The clocks used here have jumps to neighbouring phases only, exchange that keeps the phase, and one driven layer. So $\Cs$ is optimal already in this smaller class. It is also optimal among clocks with uniform stationary distribution, by an extension of an argument of Newton \cite[Proposition~3]{New26}, who replicated the undriven ring. Indeed, by continuity we can choose rational $\eps$ and $p_j$, so the layer probabilities are $\pi_r=M_r/M$ with integers $M_r$. Replace layer $r$ by $M_r$ copies. A jump with rate $k_{rs}$ from layer $r$ to $s$ goes to each copy of $s$ with rate $k_{rs}/M_s$, which is symmetric because $M_rk_{rs}=M_sk_{sr}$. Rates inside the layers are kept, and two copies of the same layer are connected at each phase with rate $2$ in each direction. The uniform distribution is stationary and $\sigma$ is unchanged. Functions that agree on all copies of a layer behave as before. Functions whose sum over the copies of each layer vanishes form an invariant subspace, and there all decay rates are at least $2$.
+\end{remark}
+
+\begin{remark}\label{rem:signal}
+Consider the clocks of Proposition~\ref{prop:red} for a fixed path and fixed $\rho$, and let $\eps\to0$. In mode $1$ let $f_0=1$. The other components are $gu(H+gu\beta+\rho d-1+\ii\rho)^{-1}b=O(\eps)$. Hence $\sum_r\pi_r|f_r|^2$ and $\sum_r\pi_rf_r^2$ are both $\eps+O(\eps^2)$, while the overlap of the mode with an observable that is bounded by $1$ is $O(\eps)$. The matrix of mode $1$ is symmetric after conjugation with the square roots of the $\pi_r$. So the contribution of the leading pair to the stationary autocovariance of a real observable, which is a product of two overlaps divided by $\sum_r\pi_rf_r^2$, is $O(\eps)$. It may be $0$. Since $\eps$ is chosen after the path and $\rho$, we can approach $\Cs$ by clocks for which this contribution tends to $0$. This says nothing about normalized correlations.
+\end{remark}
+
+\section{Two layers}\label{sec:two}
+
+For two layers with only one of them driven, the optimal cost can be computed for every $N$. For $\rho\ge1$ and rings with nearest-neighbour jumps, Newton \cite{New26} found the infimum $\frac23$ of $\sigma a/\omega^2$, which is the value of \eqref{eq:two} at $\rho=1$. The proof below follows the same elimination and a similar distinction of cases.
+
+\begin{proposition}\label{prop:two}
+Consider clocks with equilibrium exchange that have two layers and $k_{22}(d)=k_{22}(-d)$ for all $d$. For every $\rho>0$ the infimum of $\sigma a/\omega^2$ over these clocks with $\omega/a=\rho$ is
+\begin{equation}\label{eq:two}
+\frac{2\rho}{2\rho+1}.
+\end{equation}
+In particular the infimum of $\Delta S$ is $4\pi^2N\frac{4\pi N}{4\pi N+1}$, and the saving $4\pi^2N-\Delta S$ is at most $\pi\,\frac{4\pi N}{4\pi N+1}<\pi$.
+\end{proposition}
+
+\begin{proof}
+\emph{Lower bound.} Let $a=1$, and let $u=\sum_dk_{12}(d)$ and $v=\sum_dk_{21}(d)$ be the total exchange rates from layer $1$ to $2$ and back. Then $\pi_1=\frac v{u+v}$. Put $q=\frac1u\sum_dk_{12}(d)\ee^{\ii td}$ and $\tau=|q|^2\le1$. If the exchange keeps the phase, then $\tau=1$. By detailed balance, $\sum_dk_{21}(d)\ee^{\ii td}=v\bar q$. In \eqref{eq:ev} we have $w_2=0$. The second equation is $(D_2+v-1+\ii\rho)f_2=v\bar qf_1$, so $f_1\ne0$. With $h=D_2+v-1$ the first equation becomes
+\begin{equation}\label{eq:D1}
+D_1=1-u+\frac{\tau uvh}{h^2+\rho^2},\qquad w_1=\rho(1+\xi),\qquad \xi=\frac{\tau uv}{h^2+\rho^2} .
+\end{equation}
+Since $w_1>0$, \eqref{eq:wD} shows $D_1>0$ and $\sigma\ge\pi_1\frac{w_1^2}{D_1}$. Hence
+\[
+\frac\sigma{\rho^2}\ge\frac{(1+\xi)^2}J,\qquad J=\Bigl(1+\frac uv\Bigr)D_1 .
+\]
+We collect the constraints. The trace of the block shows that its second eigenvalue has decay rate $D_1+u+D_2+v-1=1+h(1+\xi)$. This eigenvalue is not $0$, because only constant functions belong to $0$. So $h\ge0$. Functions that are constant on each layer have the decay rate $u+v$, so $u+v\ge1$. Finally $D_2\ge0$ means $v\le h+1$. Let
+\[
+\varphi=\frac{\tau h}{h^2+\rho^2}\le\frac1{2\rho},\qquad\psi=\frac{\tau v}{h^2+\rho^2},\qquad\text{so that}\quad\xi=u\psi,\quad D_1=1-u(1-v\varphi).
+\]
+We show that $J\le\bigl(1+\frac1{2\rho}\bigr)(1+\xi)^2$, which proves the lower bound.
+
+If $v\varphi>1$, then $h>0$ and $\tau v>\frac{h^2+\rho^2}h$. This implies $\psi>\frac1h>\varphi$ and, since $v\ge\tau v$, also $\psi v>\frac{h^2+\rho^2}{h^2}>1$. Moreover $v\varphi-1\le(h+1)\varphi-1\le\varphi$, because $h\varphi\le1$. So $D_1\le1+u\varphi\le1+u\psi$ and $1+\frac uv\le1+u\psi$, and $J\le(1+\xi)^2$.
+
+If $v\varphi\le1$, we use the identity
+\[
+J-1=u\varphi-u(u+v-1)\Bigl(\frac1v-\varphi\Bigr),
+\]
+which is checked by expanding both sides. The subtracted term is not negative. If $u\le1$, then $J\le1+\varphi$. If $u>1$ and $v\varphi\le\frac12$, then $\frac1v-\varphi\ge\varphi$ and $u+v-1\ge u-1$, so $J-1\le u\varphi(2-u)\le\varphi$. If $u>1$ and $\frac12<v\varphi\le1$, then $\tau vh>\frac12(h^2+\rho^2)$, hence $2\psi>\frac1h>\varphi$ and $J\le1+u\varphi\le1+2\xi\le(1+\xi)^2$. In all cases the claim holds, since $\varphi\le\frac1{2\rho}$.
+
+\emph{Upper bound.} We use exchange that keeps the phase and number the driven layer $0$ and the other layer $1$, as in Section~\ref{sec:opt}. We use the construction of Proposition~\ref{prop:red} with $n=1$, $p_1=1$, and $H=0$, but with other parameters. Let the driven layer have probability $\eps$, $g=\frac\eps{1-\eps}$, and $u=(1-\eps)(1+\eps^2)$. In mode $0$ the nonzero eigenvalue of $X_0$ is $u+gu=1+\eps^2>1$. Let the second layer have symmetric rates with $D=1+\rho$ in place of $\rho d$, and let
+\[
+\hat Z=\frac{gu^2}{gu+\rho+\ii\rho},\qquad\delta=1-u+\re\hat Z,\qquad w=\rho-\im\hat Z .
+\]
+As before, $1-\ii\rho$ is an eigenvalue of $X_1$, and the other one tends to $1+\rho$ as $\eps\to0$. We have $\frac\delta\eps\to1+\frac1{2\rho}$. If $X_j$ with $2\le j\le\frac m2$ and $m\ge6$ had an eigenvalue $\zeta$ with $\re\zeta\le1$, then \eqref{eq:schur} would give
+\[
+3\delta\le1-u+\frac{gu^2}{d_j(1+\rho)-1}\le\eps\Bigl(\frac32+o(1)\Bigr),
+\]
+since $d_j(1+\rho)-1\ge2$. This is false for small $\eps$. So we have clocks with $a=1$ and $\omega=\rho$, and for $m\to\infty$ and then $\eps\to0$ their cost satisfies $\sigma\to\rho^2\bigl(1+\frac1{2\rho}\bigr)^{-1}$. The statements about $\Delta S$ follow by inserting $\rho=2\pi N$.
+\end{proof}
+
+\section{Exchange rates that depend on the phase}\label{sec:dep}
+
+In this section we prove Theorem~\ref{thm:dep}. The first step is a clock with small cost in which a current circulates between three layers. It is a variant of the example in \cite[Eqs.~(6)--(9)]{Shi26}, with an arbitrary value of $W$. The second step turns it into a larger chain in which all driven jumps are jumps inside layers.
+
+\begin{lemma}\label{lem:target}
+Let $W>0$, and let $0<e<\frac1{400}$ with $200e^2<W$. For $l\in\{6,7,\dots\}$ consider the chain with states $A_i,B_i,C_i$ for $i\in\Z_l$ and the following rates. With
+\[
+p=100e^2,\qquad q=\frac{1-p}2,\qquad b=\frac{1-p}{10},\qquad v=\frac p5,\qquad u=\frac{p(1-e)}{1-p},
+\]
+the rates at each $i$ are
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+$A_i\to B_i:\ \frac{1-e}2+b$,&$B_i\to C_i:\ \frac12+e+v$,&$C_i\to A_i:\ u+v$,\\[2pt]
+$B_i\to A_i:\ u-v$,&$C_i\to B_i:\ \frac12+e-v$,&$A_i\to C_i:\ \frac{1-e}2-b$.
+\end{tabular}
+\end{center}
+With $t=\frac{2\pi}l$, the rates of $A_i\to A_{i\pm1}$ are $h^\pm=\frac12\bigl(\frac e{1-\cos t}\pm\frac W{\sin t}\bigr)$, and the rates of $B_i\to B_{i\pm1}$ and $C_i\to C_{i\pm1}$ are $5/(1-\cos t)$. If $l$ is large enough, then the following holds.
+\begin{enumerate}[label=(\alph*),nosep]
+\item All rates are positive, and the stationary probabilities of $A_i,B_i,C_i$ are $\frac pl,\frac ql,\frac ql$.
+\item There are simple eigenvalues $-a_1\pm\ii\omega_1$ with $|a_1-1|\le200e^2$ and $|\omega_1-W|\le200e^2$, and all other nonzero eigenvalues have real part smaller than $-a_1$.
+\item Let $J=2pb$ and $b_*=p\bigl(\frac{1-e}2-b\bigr)$. The number $\Gamma=p(h^+-h^-)\log\frac{h^+}{h^-}+3J\log\bigl(1+\frac J{b_*}\bigr)$ satisfies $\Gamma\le200eW^2+60e^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Note that $p<\frac1{1600}$, $b\le\frac1{10}$, and $u\le100e^2<\frac e4$. The last two estimates use $\frac{1-e}{1-p}\le1$, that is, $100e\le1$. Also $u-v>0$ since $\frac{1-e}{1-p}>\frac15$. The rates $h^\pm$ are positive if $\tan(t/2)<e/W$. This proves the first part of (a).
+
+\emph{Stationary flows.} Let $x\to y$ also denote the stationary flow, that is, probability times rate, multiplied by $l$. We use $qu=\frac{p(1-e)}2$ and $qv=pb$. For the assumed distribution,
+\begin{equation}\label{eq:flows}
+\begin{aligned}
+A\to B&=\tfrac{p(1-e)}2+pb,&B\to C&=q(\tfrac12+e)+pb,&C\to A&=\tfrac{p(1-e)}2+pb,\\
+B\to A&=\tfrac{p(1-e)}2-pb,&C\to B&=q(\tfrac12+e)-pb,&A\to C&=\tfrac{p(1-e)}2-pb .
+\end{aligned}
+\end{equation}
+Each edge of the triangle carries the net flow $J=2pb$ in the direction $A\to B\to C\to A$. So the distribution is stationary, and (a) is proved.
+
+\emph{Mode $0$.} For $f=(f_A,f_B,f_C)$ let $\xi=f_A-\frac{f_B+f_C}2$ and $o=\frac{f_B-f_C}2$. The generator maps $(\xi,o)$ to
+\[
+\bigl(-(1-e+u)\,\xi+(2b+v)\,o,\quad -v\,\xi-(u+1+2e)\,o\bigr).
+\]
+Here $1-e+u=\frac{1-e}{1-p}$, $u+1+2e=\frac{1-e}{1-p}+3e$, and $v(2b+v)=\frac p5\cdot\frac15=4e^2$. So the two nonzero eigenvalues are $-\frac{1-e}{1-p}-\frac{3e}2\pm\sqrt{\frac94e^2-4e^2}$. They have the real part $-\frac{1-e}{1-p}-\frac{3e}2\le-1-\frac e2$.
+
+\emph{Modes $1\le j\le\frac l2$.} Define $d_j$ and $b_j$ by \eqref{eq:dj}. In mode $j$ the jumps along the rings add $-d_je+\ii b_jW$ to the diagonal entry for $A$ and $-10d_j$ to the entries for $B$ and $C$. We apply Gershgorin's theorem to the columns. The off-diagonal entries in the column of $A$ are $u-v$ and $u+v$. So the first disc has centre $-(1-e)-d_je+\ii b_jW$ and radius $2u\le200e^2$. The other two discs have centres with real part at most $-10$ and radii at most $\frac{1-e}2+b+\frac12+e+v<2$. For $j=1$ the first disc has centre $-1+\ii W$ and is disjoint from the others. So it contains exactly one eigenvalue $-a_1+\ii\omega_1$, and this eigenvalue is not real because $200e^2<W$. For $j\ge2$ we have $d_j\ge3$ as in the proof of Proposition~\ref{prop:red}, and all eigenvalues have real part at most $-1-2e+2u$. Since $4u<e$, we have
+\[
+a_1\le1+2u<\min\Bigl(1+\frac e2,\ 1+2e-2u\Bigr),
+\]
+which proves (b).
+
+\emph{Cost.} We have $\frac J{b_*}=\frac{2b}{(1-e)/2-b}<1$ and $J\le20e^2$, so the second term of $\Gamma$ is at most $60e^2$. The first term is $\frac{2pW}{\sin t}\artanh\bigl(\frac We\tan\frac t2\bigr)$, which tends to $\frac{pW^2}e=100eW^2$ as $l\to\infty$.
+\end{proof}
+
+\begin{lemma}\label{lem:lift}
+Let $Y$ be an irreducible Markov chain on a finite set $V$ with stationary distribution $p$ and flows $\Phi(x,y)=p(x)k(x,y)$. Suppose that $\Phi$ is a sum of a symmetric function $\Phi_0\ge0$ and of finitely many cyclic flows of the following kind. A cyclic flow $\gamma$ is given by a cycle $(x_0,\dots,x_{L-1})$ of $L\ge3$ distinct elements of $V$, with indices modulo $L$, and by two numbers $\alpha_\gamma,\beta_\gamma>0$. It has the value $\alpha_\gamma$ at $(x_j,x_{j+1})$ and $\beta_\gamma$ at $(x_{j+1},x_j)$ for all $j$. Let
+\[
+\Gamma=\sum_\gamma L_\gamma(\alpha_\gamma-\beta_\gamma)\log\frac{\alpha_\gamma}{\beta_\gamma}.
+\]
+Suppose that $Y$ has simple eigenvalues $-a_1\pm\ii\omega_1$ with $\omega_1>0$ and that all other nonzero eigenvalues have real part smaller than $-a_1$. Then for every $\theta>0$ there is a clock with phase-dependent equilibrium exchange, whose stationary distribution is constant along each layer, such that $\sigma=\Gamma$, $|a-a_1|<\theta$, and $|\omega-\omega_1|<\theta$.
+\end{lemma}
+
+\begin{proof}
+\emph{Construction.} There is at least one cyclic flow, because otherwise $Y$ would be reversible and would have only real eigenvalues. Let $m\ge3$ be a common multiple of all lengths $L_\gamma$. There is one layer for each $x\in V$ and one layer for each cyclic flow $\gamma$, so the states are $(x,i)$ and $(\gamma,i)$ with $i\in\Z_m$. We say that $(\gamma,i)$ is \emph{attached} to $x_{i\bmod L_\gamma}$. Let $C_x$ be the set of all $(x,i)$ and of all $(\gamma,i)$ that are attached to $x$. The sets $C_x$ form a partition of the state space. We prescribe a probability distribution $\hat p$ and symmetric or cyclic flows, and define each rate as the flow divided by the probability of the starting point. Each state $(\gamma,i)$ gets a small probability $\hat p(\gamma,i)=\frac\nu m$, and each state $(x,i)$ gets $\frac1m$ times the remaining part of $p(x)$, so that $\hat p(C_x)=p(x)$. This is possible if $\nu>0$ is small enough. The flows are as follows, with a large number $M$.
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \emph{Fast flows.} In both directions the flow is $M$ between $(x,i)$ and $(x,i+1)$, and it is $M$ between $(\gamma,i)$ and $(x,i)$ if $(\gamma,i)$ is attached to $x$.
+\item \emph{Slow symmetric flows.} Between $(x,i)$ and $(y,i)$ the flow is $\frac1m\Phi_0(x,y)$ in both directions.
+\item \emph{Slow cyclic flows.} From $(\gamma,i)$ to $(\gamma,i+1)$ the flow is $\frac{L_\gamma}m\alpha_\gamma$, and in the opposite direction it is $\frac{L_\gamma}m\beta_\gamma$.
+\end{enumerate}
+In (3) every state has the same inflow and outflow, and the other flows are symmetric. So $\hat p$ is stationary. It is constant along each layer. The rates inside each layer do not depend on $i$. All flows between different layers are symmetric, so the exchange is in detailed balance. It depends on the phase, because the layer to which $(\gamma,i)$ is connected in (1) changes with $i$. Only the flows (3) produce entropy, and
+\[
+\sigma=\sum_\gamma m\,\frac{L_\gamma}m(\alpha_\gamma-\beta_\gamma)\log\frac{\alpha_\gamma}{\beta_\gamma}=\Gamma .
+\]
+The total slow flow from $C_x$ to $C_y$ with $x\ne y$ is $\Phi(x,y)$. For (2) this is clear. For (3) it holds because each step $x_j\to x_{j+1}$ of the cycle $\gamma$ occurs for $\frac m{L_\gamma}$ values of $i$. The fast flows connect each set $C_x$ and never leave it. Since $Y$ is irreducible, the new chain is irreducible.
+
+\emph{Fast exchange.} Let $G_M=MS+R$ be the generator, where $MS$ comes from (1) and $R$ from (2) and (3). We work in the space of complex functions with the scalar product given by $\hat p$, which does not depend on $M$. The operator $S$ is selfadjoint with $S\le0$. Its kernel $\mathcal K$ consists of the functions that are constant on each $C_x$, and $S\le-\kappa$ on $\mathcal K^\perp$ for some $\kappa>0$. Let $\mathcal P$ be the orthogonal projection onto $\mathcal K$, which replaces a function by its averages over the sets $C_x$. We identify $\mathcal K$ with the functions on $V$. By the statement about the total slow flows,
+\[
+(\mathcal PRg)(x)=\frac1{p(x)}\sum_{y\ne x}\Phi(x,y)\bigl(g(y)-g(x)\bigr)=(L_Yg)(x)\qquad(g\in\mathcal K),
+\]
+where $L_Y$ is the generator of $Y$. We decompose $G_M$ with respect to $\mathcal K\oplus\mathcal K^\perp$. Since $S$ vanishes on $\mathcal K$ and maps into $\mathcal K^\perp$, the blocks are
+\[
+G_M=\begin{pmatrix}L_Y&R_{01}\\R_{10}&MS_{11}+R_{11}\end{pmatrix}.
+\]
+Choose $\Lambda>a_1$ such that all eigenvalues of $Y$ other than $0$ and $-a_1\pm\ii\omega_1$ have real part smaller than $-\Lambda$, and let $\re\lambda\ge-\Lambda$. If $M\kappa>\|R\|+\Lambda$, then the Hermitian part of $\lambda-MS_{11}-R_{11}$ is at least $M\kappa-\|R\|-\Lambda$. So the lower right block of $G_M-\lambda$ is invertible, and
+\[
+\det(G_M-\lambda)=\det(MS_{11}+R_{11}-\lambda)\cdot\det\bigl(L_Y-\lambda+E_M(\lambda)\bigr),\qquad\|E_M(\lambda)\|\le\frac{\|R\|^2}{M\kappa-\|R\|-\Lambda}.
+\]
+As $M\to\infty$, $E_M\to0$ uniformly for $\re\lambda\ge-\Lambda$. The eigenvalues $\lambda$ of $G_M$ in this half-plane satisfy $|\lambda|\le\|L_Y\|+\|E_M(\lambda)\|$, so they are bounded, and by the theorem of Hurwitz they converge, with multiplicities, to the eigenvalues of $L_Y$ in the open half-plane $\re\lambda>-\Lambda$; other limit points can only lie on the line $\re\lambda=-\Lambda$. Thus for large $M$ the eigenvalue $0$ is simple, there are simple eigenvalues close to $-a_1\pm\ii\omega_1$, which form a conjugate pair since $G_M$ is real, and all other eigenvalues have smaller real parts. Since $a_1>0$ and $\omega_1>0$, property (c) of Definition~\ref{def:clock} holds for large $M$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dep}]
+Given $W$ and $\theta$, choose $e$ small and then $l$ large in Lemma~\ref{lem:target}. We decompose the flows of this chain. The cycle $(A_0,A_1,\dots,A_{l-1})$ gets $\alpha=\frac1lph^+$ and $\beta=\frac1lph^-$. For each $i$, the triangle $(A_i,B_i,C_i)$ gets $\alpha=\frac1l(J+b_*)$ and $\beta=\frac1lb_*$. By \eqref{eq:flows} this accounts for the complete flows between $A_i$ and $B_i$ and between $C_i$ and $A_i$. Between $B_i$ and $C_i$ there remains the flow $\frac1l\bigl(q(\frac12+e)-pb-b_*\bigr)=\frac1l\bigl(q(\frac12+e)-\frac{p(1-e)}2\bigr)>0$ in both directions. Together with the symmetric flows along the rings $B$ and $C$ it forms $\Phi_0$. The number $\Gamma$ of Lemma~\ref{lem:lift} is the one in Lemma~\ref{lem:target}(c). So for every $\theta'>0$, Lemma~\ref{lem:lift} yields a clock with $\sigma\le200eW^2+60e^2$ for which $|a-1|$ and $|\omega-W|$ are at most $\zeta=200e^2+\theta'$. If $\zeta<1$, then
+\[
+|\rho-W|\le\frac{(1+W)\zeta}{1-\zeta},\qquad\frac\sigma a\le\frac{200eW^2+60e^2}{1-\zeta},
+\]
+and both bounds are smaller than $\theta$ if $e$ and $\theta'$ are small enough. Finally
+\[
+4\pi^2N-\Delta S=2\pi\rho-\frac{2\pi}\rho\cdot\frac\sigma a ,
+\]
+which is close to $2\pi W$, and $W$ is arbitrary.
+\end{proof}
+
+In these clocks the generator does not map functions of the layer alone to such functions. So Step~3 in Section~\ref{sec:lower}, which bounds the exchange from below, is not available, and by Theorem~\ref{thm:dep} the conclusion fails.
+
+\section{Numerical examples}\label{sec:num}
+
+All numbers in this section are floating-point results. They have no error bounds, and the proofs do not use them. The programs are listed in Appendix~\ref{app:programs}.
+
+\paragraph{The constant.} We discretized the network of Proposition~\ref{prop:path} into $2500$ to $3000$ layers. If the curve is cut at the slope $k=10^{-1}$, $10^{-3}$, or $10^{-5}$, the value of $2\pi(\re Z-R)$ is $4.3449$, $4.5097$, or $4.50988$. In the first case the division into layers matters in the fourth digit, and the continuous network gives $4.3444$.
+
+\paragraph{Finite clocks.} Table~\ref{tab:clocks} shows clocks from Proposition~\ref{prop:red} with few layers. The savings are positive and below the limit allowed by \eqref{eq:add}. The driven layer needs a small bias per step and a small probability at the same time, and this makes $m$ very large. The Fourier modes $0$ and $1$ were computed. All higher modes are excluded by the bound that their decay rates are at least the smallest eigenvalue of the symmetric part in mode $2$, taken with respect to the stationary distribution. The paths were obtained by cutting the curve at the slopes $0.1$ (for $7$ layers), $0.056$, $0.0316$, and $0.01$. The curve was divided at equal steps of $\frac{T}{2M}+\frac{\log(1+s)}{2\log(1+s(X))}$, where $s$, $T$, and $M$ are as in the proof of Proposition~\ref{prop:path}. A coarse division of this kind can give a larger value than the continuous network that is cut at the same slope. For example, the path with $6$ auxiliary layers has the value $4.4043$, compared with $4.3444$. We took $m=\lfloor300\pi\rho^{3/2}/\eps\rfloor$, and $u$ was chosen such that the smallest nonzero decay rate in mode $0$ is $1+10^{-4}\eps/\rho$. The difference from $1$ is $10^{-15}$ in the rows with $\rho=1000$ and $2\cdot10^{-16}$ for $\rho=3000$, which is comparable to the rounding errors of double precision. The proof gives the order of the eigenvalues only for sufficiently small $\eps$ and sufficiently large $m$, without explicit bounds. For both reasons we checked separately with $50$-digit arithmetic that $-1\pm\ii\rho$ is the leading pair in all rows.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrrccc@{}}
+\toprule
+Layers&$\rho=2\pi N$&$\eps$&$m$&$4\pi^2N-\Delta S$&limit of the path&maximum by \eqref{eq:add}\\
+\midrule
+$7$&$10$&$3.2\cdot10^{-5}$&$9.4\cdot10^{8}$&$4.1952$&$4.4043$&$4.4290$\\
+$7$&$100$&$1.0\cdot10^{-6}$&$9.4\cdot10^{11}$&$4.3826$&$4.4043$&$4.5018$\\
+$7$&$3000$&$6.1\cdot10^{-9}$&$2.5\cdot10^{16}$&$4.4030$&$4.4043$&$4.5096$\\
+$11$&$1000$&$1.0\cdot10^{-8}$&$3.0\cdot10^{15}$&$4.4565$&$4.4593$&$4.5091$\\
+$21$&$1000$&$1.0\cdot10^{-8}$&$3.0\cdot10^{15}$&$4.4876$&$4.4903$&$4.5091$\\
+$41$&$1000$&$1.0\cdot10^{-8}$&$3.0\cdot10^{15}$&$4.4999$&$4.5026$&$4.5091$\\
+\bottomrule
+\end{tabular}
+\caption{Clocks with one driven layer and $6$ to $40$ auxiliary layers. The column ``limit of the path'' contains $2\pi(\re Z-R)$, and the last column contains $\Cs-\Cs^2/(16\pi^2N)$. Floating-point results.}\label{tab:clocks}
+\end{table}
+
+For two small clocks we diagonalized the full generator. A clock with $2$ layers and $m=300$ has the leading eigenvalues $-1\pm1.5\ii$, followed by the real eigenvalue $-1.00003$, and the saving $1.90$. A clock with $3$ layers and $m=500$ has the leading eigenvalues $-1\pm2\ii$, followed by $-1.00002$, and the saving $2.66$. In the second example $\sigma a/\omega^2=0.788$, which is already smaller than the two-layer infimum $\frac45$ from Proposition~\ref{prop:two}.
+
+\paragraph{Phase-dependent exchange.} With the parameters in the proof of Theorem~\ref{thm:dep}, a large saving requires a very large number of states. With other parameters, found by numerical optimization and contained in the program, and $l=30$, the construction of Lemma~\ref{lem:lift} gives a clock with $121$ layers and $m=30$, that is, $3630$ states. The leading eigenvalues of its full generator are $-0.3643\pm0.8823\ii$, and all others have real part at most $-0.3716$. The entropy production rate is $1.3879$. This gives $4\pi^2N=15.22$, $\Delta S=9.88$, and the saving $5.34$, which is larger than $\Cs$.
+
+\section{Open questions}
+
+Theorem~\ref{thm:main} determines $\Ss(N)$ up to an error that tends to zero for large $N$. The exact function $\Ss(N)$ is not known, and neither is the best constant for a fixed number of layers, except for the two-layer clocks of Proposition~\ref{prop:two}, where one layer is not driven. We also do not know what happens if the exchange rates are independent of the phase but the rates inside the layers are not. For experiments, bounds for the visible part of the oscillation are more relevant. For the power spectrum of one bounded observable, Goel \cite{Goe26} obtained a bound with the optimal leading coefficient, and Cao and Xiao \cite{CX26} announced the optimal additive constant. An earlier bound of this kind is due to Dechant \cite{Dec23}. The factor in the bound of Gu \cite{Gu26} depends on the eigenvector and can be estimated from data only under additional assumptions.
+
+\appendix
+
+\section{Programs}\label{app:programs}
+
+The programs are in the folder \texttt{code/paper} of version~\texttt{v1} of the repository \href{https://github.com/BanseokWoo/layered-clock-entropy}{\texttt{github.com/\allowbreak BanseokWoo/\allowbreak layered-clock-entropy}}. They need Python~3 and numpy, and the file \texttt{README.md} contains the commands. The module \texttt{clock.py} implements the clocks of Section~\ref{sec:opt}, \texttt{table.py} produces Table~\ref{tab:clocks} and the numbers for the discretized networks and the two small clocks, \texttt{order\_check.py} checks the order of the eigenvalues for Table~\ref{tab:clocks}, \texttt{phase\_dependent.py} treats the clock with $3630$ states, and \texttt{curve.py} computes the coordinates for Figure~\ref{fig:curve}.
+
+\section{Disclosure on AI Use}\label{app:ai}
+
+This paper grew out of my interest in the thermodynamic limits of small systems. I supervised an automated research workflow. AI agents (Anthropic Claude Opus~5.6 and OpenAI GPT-6.3-astra) proposed the specific problem, developed the mathematical proofs, wrote the programs, and drafted and revised the manuscript. Separate automated reviewers, including Google Gemini~4 Neon, examined the proofs, the references, and the numerical values.
+
+I reviewed the hypotheses and conclusions of Theorems~\ref{thm:main} and~\ref{thm:dep} and the main ideas of their proofs. I have not independently verified every step of the proofs in this paper. I take responsibility for the contents of this paper and welcome corrections.
+
+\small
+\begin{thebibliography}{14}
+
+\bibitem{Bal26}
+Christian Balfag\'on,
+\emph{Minimum dissipation in Markov rings from relaxation and current fluctuations},
+preprint (24 December 2026),
+\href{https://doi.org/10.5281/zenodo.25583779}{\texttt{doi:10.5281/zenodo.25583779}}.
+
+\bibitem{CX26}
+Xu Cao and Wenxuan Xiao,
+\emph{The cost of a spectral peak in dissipation and states},
+preprint (16 December 2026),
+\href{https://doi.org/10.5281/zenodo.25297997}{\texttt{doi:10.5281/zenodo.25297997}}.
+
+\bibitem{Cas26}
+Casual Physics Enjoyer,
+\emph{Oberreiter, Seifert and Barato's conjecture on entropy production by biochemical clocks},
+blog post (24 August 2026),
+\href{https://chillphysicsenjoyer.substack.com/p/oberreiter-seifert-and-baratos-conjecture}{\texttt{chillphysicsenjoyer.substack.com}}.
+
+\bibitem{Dec23}
+Andreas Dechant,
+\emph{Thermodynamic constraints on the power spectral density in and out of equilibrium},
+preprint (2023),
+\href{https://arxiv.org/abs/2306.00417}{\texttt{arXiv:2306.00417}}.
+
+\bibitem{Goe26}
+Dave Goel,
+\emph{One real signal reveals the sharp thermodynamic cost of stochastic clocks},
+preprint (13 December 2026),
+\href{https://hexagonmath.org/abs/2612.01799v1}{\texttt{hexagon:2612.01799v1}};
+version 4 (23 December 2026), \href{https://doi.org/10.5281/zenodo.25553533}{\texttt{doi:10.5281/zenodo.25553533}}.
+
+\bibitem{Gu26}
+Jie Gu,
+\emph{Dissipation-coherence tradeoff for stochastic oscillations},
+Physical Review E 113 (2026), 064130,
+\href{https://arxiv.org/abs/2606.05498}{\texttt{arXiv:2606.05498}}.
+
+\bibitem{Jas26}
+Shawn Kevin Jason,
+\emph{Current-weighted localization and dynamic spectral spacing in a certified counterexample to the dissipation--coherence conjecture},
+preprint (20 July 2026),
+\href{https://doi.org/10.5281/zenodo.21461547}{\texttt{doi:10.5281/zenodo.21461547}}.
+
+\bibitem{Kol26}
+Artemy Kolchinsky,
+\emph{Elementary derivation of the dissipation--coherence bound for stochastic oscillators},
+Physical Review E 114 (2026), L012104,
+\href{https://doi.org/10.1103/yj2t-frgz}{\texttt{doi:10.1103/yj2t-frgz}},
+\href{https://arxiv.org/abs/2510.14101}{\texttt{arXiv:2510.14101}}.
+
+\bibitem{NI25}
+Ryuna Nagayama and Sosuke Ito,
+\emph{Duality between dissipation-coherence trade-off and thermodynamic speed limit based on thermodynamic uncertainty relation for stochastic limit cycles},
+preprint (2025, revised 2026),
+\href{https://arxiv.org/abs/2509.06421}{\texttt{arXiv:2509.06421}}.
+
+\bibitem{New26}
+Tony Newton,
+\emph{Spectral counterexamples to dissipation--coherence bounds in uniform-stationary Markov networks},
+preprint (11 December 2026),
+\href{https://doi.org/10.5281/zenodo.25101246}{\texttt{doi:10.5281/zenodo.25101246}}.
+
+\bibitem{OSB22}
+Lukas Oberreiter, Udo Seifert, and Andre C. Barato,
+\emph{Universal minimal cost of coherent biochemical oscillations},
+Physical Review E 106 (2022), 014106,
+\href{https://arxiv.org/abs/2112.01607}{\texttt{arXiv:2112.01607}}.
+
+\bibitem{QY26}
+Qingyun Qian and Huai-Ming Yu,
+\emph{The sharp dissipation--coherence bound holds on every finite ring in the stated regime},
+Physics Commons, issue 4903 (21 December 2026),
+\href{https://github.com/OpenRSI-Foundation/physics-commons/issues/4903}{\texttt{github.com/OpenRSI-Foundation/physics-commons/issues/4903}}.
+
+\bibitem{SF25}
+Davide Santolin and Gianmaria Falasco,
+\emph{Dissipation bounds the coherence of stochastic limit cycles},
+Physical Review Letters 135 (2025), 057101,
+\href{https://arxiv.org/abs/2501.18469}{\texttt{arXiv:2501.18469}}.
+
+\bibitem{Shi26}
+Naoto Shiraishi,
+\emph{Second largest eigenvalue does not bound stationary entropy production},
+preprint (28 September 2026),
+\href{https://arxiv.org/abs/2609.34352}{\texttt{arXiv:2609.34352}}.
+
+\end{thebibliography}
+
+\end{document}

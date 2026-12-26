@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite the preprint using the preferred citation below."
+title: "How Much Entropy Can a Noisy Clock Save with Equilibrium Exchange?"
+type: software
+version: v1
+repository-code: "https://github.com/BanseokWoo/layered-clock-entropy"
+authors:
+  - family-names: Woo
+    given-names: Banseok
+preferred-citation:
+  type: unpublished
+  title: "How Much Entropy Can a Noisy Clock Save with Equilibrium Exchange?"
+  authors:
+    - family-names: Woo
+      given-names: Banseok
+  year: 2026
+  notes: "Preprint, 26 December 2026"
