@@ -31,3 +31,7 @@ This paper grew out of my interest in the thermodynamic limits of small systems.
 I reviewed the hypotheses and conclusions of Theorems 1.2 and 1.3 and the main ideas of their proofs. I have not independently verified every step of the proofs in this paper. I take responsibility for the contents of this paper and welcome corrections.
 
 This preprint has not undergone external human peer review.
+
+## Licensing
+
+The [MIT License for code](LICENSE-CODE.md) covers the Python programs in `code/paper`. The paper (PDF and LaTeX) and other documents carry no separate license. Please use the [citation information](CITATION.cff) when citing the result.
